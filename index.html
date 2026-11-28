@@ -561,11 +561,8 @@
     <p class="lead-title">Want a free consultation?</p>
     <p class="lead-sub">Leave your info and I'll personally follow up — usually within 24 hours.</p>
 
-    <iframe name="hidden_iframe_lead" style="display:none;"></iframe>
 
-    <form id="leadForm" method="POST" novalidate
-      action="https://d95daacd.sibforms.com/serve/MUIFAHK9mbfTz7NT4NmoGQRdq0HRHnfAyTuFstSolDZCjOBgnDmdgLfmqgKAcBXk92nVGgYAB2mFWwqDjKbmSwBHWmffeZIlIoKQjLaiBTBDfy3qKvQ9DpT6kfbBmdNviqdnRkrBH-Y0BZHZrQ4Om0hg8E5SnOZKP_zi_5obtHazll-sl8-UXLGTFKB2EYJgZKkOV0pKkZC5prxZfg=="
-      target="hidden_iframe_lead">
+    <form id="leadForm" method="POST" novalidate>
 
       <div class="lead-field">
         <input type="text" id="FIRSTNAME" name="FIRSTNAME" placeholder="First name" autocomplete="given-name" required>
@@ -574,8 +571,21 @@
         <input type="email" id="EMAIL" name="EMAIL" placeholder="Email address" autocomplete="email" required>
       </div>
       <div class="lead-field">
-        <input type="tel" id="SMS" name="SMS" placeholder="Phone number" autocomplete="tel" required>
+        <input type="tel" id="SMS" name="SMS" placeholder="Phone number" autocomplete="tel" aria-describedby="sms-disclosure" required>
       </div>
+      <fieldset style="border:0; margin:0 0 16px; padding:0;">
+        <legend>Text message preferences (optional)</legend>
+        <p id="sms-disclosure">Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help. Your mobile information will not be sold or shared with third parties.</p>
+        <label class="lead-consent">
+          <input type="checkbox" id="SMS_TRANSACTIONAL" autocomplete="off">
+          <span>I agree to receive automated service texts from ME Shield Financial Services about appointments and updates on my requests.</span>
+        </label>
+        <label class="lead-consent">
+          <input type="checkbox" id="SMS_MARKETING" autocomplete="off">
+          <span>I agree to receive automated marketing texts from ME Shield Financial Services about promotions and business updates.</span>
+        </label>
+        <p>Consent is not a condition of purchase. See our <a href="https://meshieldfinancial.com/privacy">Privacy Policy</a> and <a href="https://meshieldfinancial.com/terms">Terms of Use</a>.</p>
+      </fieldset>
       <div class="lead-field">
         <label for="DOB" style="display:block; margin:0 0 6px; font-size:13px; color:#5b5648;">Date of Birth / Dat Nesans <span style="font-weight:400;">(optional)</span></label>
         <input type="date" id="DOB" name="DOB" autocomplete="bday">
@@ -619,7 +629,7 @@
 
       <label class="lead-consent">
         <input type="checkbox" id="CONSENT" required>
-        <span>I agree that ME Shield Financial Services may contact me by phone, text, or email about my request.</span>
+        <span>I agree that ME Shield Financial Services may contact me by phone call or email about my request.</span>
       </label>
 
       <!-- honeypot - leave blank, hidden from real visitors -->
@@ -898,6 +908,10 @@
           service: service,
           language: 'english',
           consent: true,
+          sms_consent: {
+            transactional: document.getElementById('SMS_TRANSACTIONAL').checked,
+            marketing: document.getElementById('SMS_MARKETING').checked
+          },
           company_website: '',
           page_url: window.location.href
         })
