@@ -441,10 +441,17 @@
     margin-top:10px;
   }
   .lead-error a{ color:#8c1f1f; font-weight:700; }
-  .lead-submit[disabled]{ opacity:.6; }
+  /* Send button: a clear hover, a keyboard focus ring and a loading state with a spinner.
+     The spinner is plain CSS (no library). Under prefers-reduced-motion it stops spinning and shows a static ring. */
   .lead-submit{
-    display:block;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
     width:100%;
+    min-height:48px;
     margin-top:6px;
     padding:14px 18px;
     background:linear-gradient(135deg, var(--navy), var(--navy-deep));
@@ -455,9 +462,61 @@
     font-size:14.5px;
     font-weight:600;
     cursor:pointer;
-    transition:transform .15s ease;
+    touch-action:manipulation;
+    transition:transform .15s ease, box-shadow .2s ease;
+    box-shadow:0 2px 8px rgba(11,31,58,.18);
   }
-  .lead-submit:active{transform:scale(.985);}
+  /* a soft gold sheen sweeps across on hover */
+  .lead-submit::after{
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -60%;
+    width:40%;
+    background:linear-gradient(100deg, transparent, rgba(233,207,138,.28), transparent);
+    transform:skewX(-18deg);
+    transition:transform .6s ease;
+    pointer-events:none;
+  }
+  .lead-submit:hover:not([disabled]){box-shadow:0 7px 18px rgba(11,31,58,.28);}
+  .lead-submit:hover:not([disabled])::after{transform:translateX(420%) skewX(-18deg);}
+  .lead-submit:active:not([disabled]){transform:scale(.985);}
+  .lead-submit:focus-visible{outline:3px solid var(--navy); outline-offset:3px;}
+  .lead-submit[disabled]{
+    cursor:progress;
+    background:#44546f;
+    color:#f6ecc8;
+    box-shadow:none;
+  }
+  .lead-spinner{
+    display:none;
+    width:18px;
+    height:18px;
+    flex:none;
+    border-radius:50%;
+    border:2.5px solid rgba(246,236,200,.35);
+    border-top-color:#f6ecc8;
+  }
+  .lead-submit[aria-busy="true"] .lead-spinner{
+    display:inline-block;
+    animation:leadSpin .8s linear infinite;
+  }
+  @keyframes leadSpin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){
+    .lead-submit{transition:none;}
+    .lead-submit::after{display:none;}
+    .lead-submit:active:not([disabled]){transform:none;}
+    .lead-submit[aria-busy="true"] .lead-spinner{animation:none; border-style:dotted; border-color:#f6ecc8;}
+  }
+  /* read by screen readers only */
+  .sr-only{
+    position:absolute;
+    width:1px; height:1px;
+    margin:-1px; padding:0;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+  }
   .lead-success{
     display:none;
     text-align:center;
@@ -637,8 +696,10 @@
       <input type="hidden" name="locale" value="en">
       <input type="hidden" name="html_type" value="simple">
 
-      <button type="submit" class="lead-submit">Send my info</button>
+      <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
     </form>
+
+    <p class="sr-only" id="leadStatus" role="status" aria-live="polite"></p>
 
     <div id="leadSuccess" class="lead-success">
       <svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;margin-bottom:8px;"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>
@@ -669,6 +730,15 @@
   const errorTitleEl = document.getElementById('leadErrorTitle');
   const errorMessageEl = document.getElementById('leadErrorMessage');
   const submitBtn = form.querySelector('.lead-submit');
+  const submitLabel = submitBtn.querySelector('.lead-label');
+  const statusEl = document.getElementById('leadStatus');
+  // One place for the button states, so the spinner, the label, aria-busy and the screen-reader message always agree.
+  function setSending(sending){
+    submitBtn.disabled = sending;
+    submitBtn.setAttribute('aria-busy', String(sending));
+    submitLabel.textContent = sending ? 'Sending…' : 'Send my info';
+    statusEl.textContent = sending ? 'Sending your information…' : '';
+  }
   const DRAFT_KEY = 'mes-connect-lead-draft-v1';
   const FIELD_MAP = {
     first_name: 'FIRSTNAME', email: 'EMAIL', phone: 'SMS',
@@ -890,8 +960,7 @@
       return;
     }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
+    setSending(true);
 
     // ── Attempt 1: the gated Worker (normal path) ──────────────────────────
     try {
@@ -919,18 +988,19 @@
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         showSuccess();
-        submitBtn.disabled = false; submitBtn.textContent = 'Send my info';
+        setSending(false);
+        statusEl.textContent = 'Thank you. Your information was sent.';
         return;
       }
       showApiError(data);
-      submitBtn.disabled = false; submitBtn.textContent = 'Send my info';
+      setSending(false);
       return;
     } catch (err) {
       // Do not claim success when delivery cannot be verified. The saved
       // browser draft lets the client retry without re-entering their data.
       showError();
     }
-    submitBtn.disabled = false; submitBtn.textContent = 'Send my info';
+    setSending(false);
   }
 
   form.addEventListener('submit', handleLeadSubmit);
