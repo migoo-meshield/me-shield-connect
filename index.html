@@ -430,34 +430,11 @@
     flex-shrink:0;
     accent-color:var(--navy, #0b1d3a);
   }
-  /* Text message preferences: same small type as the rest of the form, and a clear Agree / Do not agree choice for each kind of text. */
+  /* Text message preferences: the heading and the disclosure use the same small type as the rest of the form. */
   .sms-group{border:0; margin:0 0 16px; padding:0; min-width:0;}
   .sms-group legend{padding:0; margin:0 0 4px; font-size:13px; font-weight:600; color:var(--navy);}
   .sms-group p{margin:0 0 10px; font-size:12px; line-height:1.5; color:#5b5648;}
   .sms-group p a{color:var(--navy); text-decoration:underline; text-underline-offset:2px;}
-  .sms-choice{margin:0 0 12px;}
-  .sms-choice .sms-ask{margin:0 0 6px; color:#3f3b30;}
-  .sms-options{display:flex; gap:8px;}
-  .sms-opt{
-    flex:1 1 0;
-    min-width:0;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    min-height:44px;
-    padding:0 12px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    background:#fff;
-    font-size:13px;
-    line-height:1.3;
-    color:var(--ink);
-    cursor:pointer;
-    touch-action:manipulation;
-  }
-  .sms-opt input{margin:0; flex-shrink:0; accent-color:var(--navy, #0b1d3a);}
-  .sms-opt input:focus-visible{outline:3px solid var(--navy); outline-offset:3px;}
-  .sms-opt:has(input:checked){border-color:var(--navy); background:#f3efe4; font-weight:600;}
   .lead-error{
     display:none;
     background:#fdecec;
@@ -663,20 +640,14 @@
       <fieldset class="sms-group">
         <legend>Text message preferences (optional)</legend>
         <p id="sms-disclosure">Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help. Your mobile information will not be sold or shared with third parties.</p>
-        <div class="sms-choice" role="radiogroup" aria-labelledby="sms-service-q">
-          <p class="sms-ask" id="sms-service-q">Automated service texts from ME Shield Financial Services about appointments and updates on my requests.</p>
-          <div class="sms-options">
-            <label class="sms-opt"><input type="radio" name="SMS_TRANSACTIONAL" id="SMS_TRANSACTIONAL_YES" value="yes" autocomplete="off"><span>Yes, I agree</span></label>
-            <label class="sms-opt"><input type="radio" name="SMS_TRANSACTIONAL" id="SMS_TRANSACTIONAL_NO" value="no" checked autocomplete="off"><span>No, I do not agree</span></label>
-          </div>
-        </div>
-        <div class="sms-choice" role="radiogroup" aria-labelledby="sms-marketing-q">
-          <p class="sms-ask" id="sms-marketing-q">Automated marketing texts from ME Shield Financial Services about promotions and business updates.</p>
-          <div class="sms-options">
-            <label class="sms-opt"><input type="radio" name="SMS_MARKETING" id="SMS_MARKETING_YES" value="yes" autocomplete="off"><span>Yes, I agree</span></label>
-            <label class="sms-opt"><input type="radio" name="SMS_MARKETING" id="SMS_MARKETING_NO" value="no" checked autocomplete="off"><span>No, I do not agree</span></label>
-          </div>
-        </div>
+        <label class="lead-consent">
+          <input type="checkbox" id="SMS_TRANSACTIONAL" autocomplete="off">
+          <span>I agree to receive automated service texts from ME Shield Financial Services about appointments and updates on my requests.</span>
+        </label>
+        <label class="lead-consent">
+          <input type="checkbox" id="SMS_MARKETING" autocomplete="off">
+          <span>I agree to receive automated marketing texts from ME Shield Financial Services about promotions and business updates.</span>
+        </label>
         <p>Consent is not a condition of purchase. See our <a href="https://meshieldfinancial.com/privacy">Privacy Policy</a> and <a href="https://meshieldfinancial.com/terms">Terms of Use</a>.</p>
       </fieldset>
       <div class="lead-field">
@@ -1012,8 +983,8 @@
           language: 'english',
           consent: true,
           sms_consent: {
-            transactional: document.getElementById('SMS_TRANSACTIONAL_YES').checked,
-            marketing: document.getElementById('SMS_MARKETING_YES').checked
+            transactional: document.getElementById('SMS_TRANSACTIONAL').checked,
+            marketing: document.getElementById('SMS_MARKETING').checked
           },
           company_website: '',
           page_url: window.location.href
