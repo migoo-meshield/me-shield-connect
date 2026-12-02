@@ -355,7 +355,7 @@
     to{opacity:1; transform:translateY(0);}
   }
   @media (prefers-reduced-motion: reduce){
-    .brandmark,.photo-wrap,h1,.role,.panel{animation:none; opacity:1;}
+    .brandmark,.photo-wrap,h1,.role,.panel,.chips,.states{animation:none; opacity:1;}
   }
 
   .lead-panel{
@@ -528,6 +528,51 @@
     padding:14px 6px 6px;
   }
   .lead-success.show{display:block;}
+
+  /* ── Connect redesign (2026-12): chips, one gold action, labelled form, quick bar ── */
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px;padding:0;list-style:none;opacity:0;animation:rise .7s ease forwards;animation-delay:.33s;}
+  .chips li{padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:600;line-height:1.2;color:var(--gold-light);background:rgba(255,255,255,.04);}
+  .states{margin:0;font-size:12px;line-height:1.5;color:#b9c6dc;opacity:0;animation:rise .7s ease forwards;animation-delay:.4s;}
+  h1{font-weight:700;margin-bottom:12px;}
+  .btn-gold{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;padding:0 16px;margin-bottom:10px;border-radius:14px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--navy);font-size:14.5px;font-weight:600;box-shadow:0 6px 16px rgba(201,161,74,.35);transition:transform .15s ease;}
+  .btn-gold svg{width:19px;height:19px;stroke:currentColor;flex:none;}
+  .btn-gold:active{transform:scale(.985);}
+  .btn-gold:focus-visible,.btn-action:focus-visible,.btn-primary:focus-visible,.chip:focus-visible,.bar a:focus-visible,.website:focus-visible{outline:3px solid var(--navy);outline-offset:3px;}
+  .actions{grid-template-columns:repeat(3,1fr);margin-bottom:10px;}
+  .btn-action{min-height:64px;justify-content:center;background:#fff;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+  .pair .btn-primary{margin:0;padding:0 10px;min-height:48px;font-size:14px;}
+  .pair .btn-secondary{margin-top:0;}
+  .share-copied{margin:8px 0 14px;}
+  .help-sec{margin:18px 0 0;}
+  .sec-title{margin:0 0 4px;font-family:'Playfair Display',serif;font-weight:700;font-size:18px;line-height:1.2;color:var(--navy);}
+  .sec-sub{margin:0 0 10px;font-size:13px;color:#5b5648;}
+  .cloud{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:600 13px/1 'Inter',sans-serif;cursor:pointer;touch-action:manipulation;}
+  .chip[aria-pressed="true"]{background:var(--navy);color:var(--gold-light);border-color:var(--navy);}
+  .help-sec + .divider{margin-top:22px;}
+  .lead-panel{border-top:4px solid var(--gold);scroll-margin-top:12px;}
+  .lead-title{font-weight:700;font-size:21px;margin-bottom:4px;}
+  .lead-sub{margin-bottom:4px;}
+  .lead-time{margin:0 0 14px;text-align:center;font-size:11.5px;font-weight:600;color:#7a6320;}
+  .lead-field label{display:block;margin:0 0 5px;font-size:12px;font-weight:600;line-height:1.2;color:var(--navy);}
+  .lead-field label i{font-style:normal;font-weight:400;color:#5b5648;}
+  .lead-field input,.lead-field select{min-height:46px;padding:0 13px;border-radius:11px;}
+  .lead-field select{background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:calc(100% - 19px) 20px,calc(100% - 14px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px;}
+  .lead-field input:focus,.lead-field select:focus{outline:3px solid rgba(11,31,58,.55);outline-offset:1px;border-color:var(--navy);}
+  .lead-field input,.lead-field select,.lead-submit{scroll-margin-bottom:96px;}
+  .bar{position:fixed;left:50%;bottom:0;z-index:20;transform:translateX(-50%);width:100%;max-width:420px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(6,18,38,.98) 78%,rgba(6,18,38,0));transition:transform .2s ease,opacity .2s ease;}
+  .bar.away{transform:translate(-50%,110%);opacity:0;pointer-events:none;}
+  .bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(233,207,138,.35);color:var(--gold-light);font-size:11.5px;font-weight:600;line-height:1;}
+  .bar a.main{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--navy);border-color:transparent;}
+  .bar svg{width:19px;height:19px;stroke:currentColor;}
+  .bar a:focus-visible{outline-color:var(--gold-light);}
+  footer{padding-bottom:104px;}
+  @media (min-width:641px){.bar{display:none;} footer{padding-bottom:44px;}}
+  @media (prefers-reduced-motion: reduce){
+    .chips,.states{animation:none;opacity:1;}
+    .btn-gold,.bar{transition:none;}
+  }
 </style>
 </head>
 <body>
@@ -546,9 +591,8 @@
     </div>
 
     <h1>Miguelson Etienne</h1>
-    <p class="role">Licensed Insurance Consultant - Tax Specialist - Infinite Banking Practitioner
-      <span>Affiliated with JWANAIX GROUP</span>
-    </p>
+    <ul class="chips"><li>Licensed Insurance Consultant</li><li>Tax Specialist</li><li>Infinite Banking Practitioner</li></ul>
+    <p class="states">Licensed in Florida, Massachusetts and New Jersey<br>Affiliated with JWANAIX GROUP</p>
   </div>
 </div>
 
@@ -557,35 +601,50 @@
 
     <p class="bio">I help families and small business owners make sense of insurance, taxes, business filing, immigration forms, and financial planning — including the Infinite Banking Concept — in English and Haitian Creole.</p>
 
+    <a class="btn-gold" id="bookBtn" href="https://meshieldfinancial.com/book.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      Book a time with me
+    </a>
+
     <div class="actions">
       <a class="btn-action" href="tel:+14072672652">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 2.5a12 12 0 0 0 6 6L17 15l5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
         Call
       </a>
-      <a class="btn-action" href="mailto:info@meshieldfinancial.com">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-        Email
-      </a>
       <a class="btn-action" href="https://wa.me/message/JUQP57VLU3T2B1" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5c0 4.7-4 8.5-9 8.5-1.5 0-2.9-.3-4.1-.9L3 20l1.2-4.4A8.9 8.9 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5z"/></svg>
         Message
       </a>
-      <a class="btn-action" href="https://meshieldfinancial.com/book.html" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Book
+      <a class="btn-action" href="mailto:info@meshieldfinancial.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        Email
       </a>
     </div>
 
+    <div class="pair">
     <a class="btn-primary" href="data:text/vcard;charset=utf-8;base64,QkVHSU46VkNBUkQKVkVSU0lPTjozLjAKTjpFdGllbm5lO01pZ3VlbHNvbjs7OwpGTjpNaWd1ZWxzb24gRXRpZW5uZQpPUkc6TUUgU2hpZWxkIEZpbmFuY2lhbCBTZXJ2aWNlcwpUSVRMRTpMaWNlbnNlZCBJbnN1cmFuY2UgQ29uc3VsdGFudCAtIFRheCBTcGVjaWFsaXN0IC0gSW5maW5pdGUgQmFua2luZyBQcmFjdGl0aW9uZXIKVEVMO1RZUEU9Q0VMTCxWT0lDRTorMTQwNzI2NzI2NTIKRU1BSUw7VFlQRT1JTlRFUk5FVDppbmZvQG1lc2hpZWxkZmluYW5jaWFsLmNvbQpVUkw6aHR0cHM6Ly9tZXNoaWVsZGZpbmFuY2lhbC5jb20KQURSO1RZUEU9V09SSzo7OztBcG9wa2E7Rkw7MzI3MTI7VVNBCk5PVEU6TGljZW5zZWQgSW5zdXJhbmNlIENvbnN1bHRhbnQgLSBUYXggU3BlY2lhbGlzdCAtIEluZmluaXRlIEJhbmtpbmcgUHJhY3RpdGlvbmVyXCwgYWZmaWxpYXRlZCB3aXRoIEpXQU5BSVggR1JPVVAuIE1FIFNoaWVsZCBGaW5hbmNpYWwgU2VydmljZXMgLSBJbnN1cmFuY2VcLCBUYXggUHJlcGFyYXRpb25cLCBCdXNpbmVzcyBGaWxpbmdcLCBJbW1pZ3JhdGlvbiBGb3JtcyBGaWxpbmdcLCBJbmZpbml0ZSBCYW5raW5nLgpFTkQ6VkNBUkQK" download="miguelson-etienne.vcf">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-      Save my contact
+      Save contact
     </a>
 
     <button type="button" id="shareCardBtn" class="btn-primary btn-secondary">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
-      Share this card
+      Share card
     </button>
+    </div>
     <p id="shareCopied" class="share-copied">Link copied — paste it anywhere to share.</p>
+
+    <section class="help-sec" aria-labelledby="helpTitle">
+      <h2 id="helpTitle" class="sec-title">What can I help with?</h2>
+      <p class="sec-sub">Tap one and the form below is ready.</p>
+      <div class="cloud" id="serviceCloud">
+        <button type="button" class="chip" data-v="insurance" aria-pressed="false">Insurance</button>
+        <button type="button" class="chip" data-v="tax" aria-pressed="false">Tax Preparation</button>
+        <button type="button" class="chip" data-v="immigration" aria-pressed="false">Immigration Forms Filing</button>
+        <button type="button" class="chip" data-v="business" aria-pressed="false">Business Filing</button>
+        <button type="button" class="chip" data-v="ibc" aria-pressed="false">Infinite Banking (IBC)</button>
+      </div>
+    </section>
 
     <div class="divider">Follow along</div>
 
@@ -621,29 +680,34 @@
     </a>
   </div>
 
-  <div class="panel lead-panel">
+  <div class="panel lead-panel" id="formcard">
     <p class="lead-title">Want a free consultation?</p>
     <p class="lead-sub">Leave your info and I'll personally follow up — usually within 24 hours.</p>
+    <p class="lead-time">About one minute</p>
 
 
     <form id="leadForm" method="POST" novalidate>
 
       <div class="lead-field">
-        <input type="text" id="FIRSTNAME" name="FIRSTNAME" placeholder="First name" autocomplete="given-name" required>
+        <label for="FIRSTNAME">First name</label>
+        <input type="text" id="FIRSTNAME" name="FIRSTNAME" autocomplete="given-name" required>
       </div>
       <div class="lead-field">
-        <input type="email" id="EMAIL" name="EMAIL" placeholder="Email address" autocomplete="email" required>
+        <label for="EMAIL">Email address</label>
+        <input type="email" id="EMAIL" name="EMAIL" autocomplete="email" required>
       </div>
       <div class="lead-field">
-        <input type="tel" id="SMS" name="SMS" placeholder="Phone number" autocomplete="tel" aria-describedby="sms-disclosure" required>
+        <label for="SMS">Phone number</label>
+        <input type="tel" id="SMS" name="SMS" autocomplete="tel" aria-describedby="sms-disclosure" required>
       </div>
       <div class="lead-field">
-        <label for="DOB" style="display:block; margin:0 0 6px; font-size:13px; color:#5b5648;">Date of Birth / Dat Nesans <span style="font-weight:400;">(optional)</span></label>
+        <label for="DOB">Date of birth / Dat nesans <i>(optional)</i></label>
         <input type="date" id="DOB" name="DOB" autocomplete="bday">
       </div>
       <div class="lead-field">
+        <label for="STATE">Your state</label>
         <select id="STATE" name="STATE" required>
-          <option value="" disabled selected>Your state</option>
+          <option value="" disabled selected>Choose your state</option>
           <option value="FL">Florida</option>
           <option value="MA">Massachusetts</option>
           <option value="NJ">New Jersey</option>
@@ -667,8 +731,9 @@
         </select>
       </div>
       <div class="lead-field">
+        <label for="SERVICE_INTERESTED">What can I help with?</label>
         <select id="SERVICE_INTERESTED" name="SERVICE_INTERESTED" required>
-          <option value="" disabled selected>What can I help with?</option>
+          <option value="" disabled selected>Choose one</option>
           <option value="insurance">Insurance</option>
           <option value="tax">Tax Preparation</option>
           <option value="immigration">Immigration Forms Filing</option>
@@ -1043,6 +1108,37 @@
       alert('Copy this link to share: ' + window.location.href);
     }
   });
+</script>
+
+<nav class="bar" id="quickBar" aria-label="Quick contact">
+  <a href="tel:+14072672652"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>
+  <a class="main" href="https://meshieldfinancial.com/book.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Book a time</a>
+  <a href="https://wa.me/message/JUQP57VLU3T2B1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.9A8 8 0 1 1 21 12z"/></svg>Message</a>
+</nav>
+
+<script>
+  // Redesign helpers: service chips fill the form, and the quick bar steps aside while someone types.
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var select = document.getElementById('SERVICE_INTERESTED');
+    var chips = document.querySelectorAll('#serviceCloud .chip');
+    var card = document.getElementById('formcard');
+    var bar = document.getElementById('quickBar');
+    function mark(v) { chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-v') === v)); }); }
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        select.value = c.getAttribute('data-v');
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        mark(select.value);
+        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+    select.addEventListener('change', function () { mark(select.value); });
+    mark(select.value);
+    document.addEventListener('focusin', function (e) { if (card.contains(e.target)) bar.classList.add('away'); });
+    document.addEventListener('focusout', function (e) { if (card.contains(e.target)) bar.classList.remove('away'); });
+  })();
 </script>
 
 <footer>
