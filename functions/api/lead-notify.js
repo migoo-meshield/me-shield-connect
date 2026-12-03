@@ -35,6 +35,12 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ success: false, message: 'Name and email are required' }), { headers: CORS });
     }
 
+    // A phone number is required (10 digits, or 11 starting with 1). Same rule as the form.
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!(phoneDigits.length === 10 || (phoneDigits.length === 11 && phoneDigits.startsWith('1')))) {
+      return new Response(JSON.stringify({ success: false, message: 'A valid phone number is required' }), { status: 400, headers: CORS });
+    }
+
     // ── Email 1: Notify Miguelson ──────────────────────────────────────────
     const notifyRes = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
