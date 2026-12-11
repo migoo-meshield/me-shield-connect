@@ -768,7 +768,8 @@
       <input type="hidden" name="locale" value="en">
       <input type="hidden" name="html_type" value="simple">
 
-      <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
+      <div data-lead-challenge="lead_connect" data-endpoint="https://meshieldfinancial.com/api/intake" aria-live="polite"></div>
+          <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
     </form>
 
     <p class="sr-only" id="leadStatus" role="status" aria-live="polite"></p>
@@ -1032,6 +1033,8 @@
       return;
     }
 
+    const token = window.leadChallenge?.response();
+    if (!token) { showError('Complete the verification and try again.'); return; }
     setSending(true);
 
     // ── Attempt 1: the gated Worker (normal path) ──────────────────────────
@@ -1040,6 +1043,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          turnstile_token: token,
           first_name: firstName,
           email: email,
           phone: phone,
@@ -1071,8 +1075,10 @@
       // Do not claim success when delivery cannot be verified. The saved
       // browser draft lets the client retry without re-entering their data.
       showError();
+    } finally {
+      window.leadChallenge?.reset();
+      setSending(false);
     }
-    setSending(false);
   }
 
   form.addEventListener('submit', handleLeadSubmit);
@@ -1147,5 +1153,6 @@
   <p>For educational purposes only — not financial, legal, tax, or investment advice. © 2026 ME Shield Financial Services.</p>
 </footer>
 
+<script src="https://meshieldfinancial.com/lead-challenge.js" defer></script>
 </body>
 </html>
