@@ -768,7 +768,7 @@
       <input type="hidden" name="locale" value="en">
       <input type="hidden" name="html_type" value="simple">
 
-      <div data-lead-challenge="lead_connect" data-endpoint="https://meshieldfinancial.com/api/intake" aria-live="polite"></div>
+      <div data-lead-challenge="lead_connect" aria-live="polite"></div>
           <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
     </form>
 
@@ -794,7 +794,19 @@
   // The Worker's ALLOWED_ORIGINS list must include this page's origin
   // (connect.meshieldfinancial.com) or the browser will block the response
   // as a CORS violation — that change was made in intake.js alongside this.
-  const INTAKE_ENDPOINT = 'https://meshieldfinancial.com/api/intake';
+  const intakeReady = (async () => {
+    const response = await fetch('/api/lead-config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Lead intake unavailable');
+    const { origin } = await response.json();
+    const target = new URL(origin);
+    if (target.protocol !== 'https:' || target.origin !== origin) throw new Error('Invalid intake origin');
+    const endpoint = new URL('/api/intake', target).href;
+    document.querySelector('[data-lead-challenge]').dataset.endpoint = endpoint;
+    const script = document.createElement('script');
+    script.src = new URL('/lead-challenge.js', target).href;
+    document.head.append(script);
+    return endpoint;
+  })().catch(() => null);
 
 
   const form = document.getElementById('leadForm');
@@ -1033,13 +1045,15 @@
       return;
     }
 
+    const endpoint = await intakeReady;
+    if (!endpoint) { showError('Verification is unavailable. Please try again later.'); return; }
     const token = window.leadChallenge?.response();
     if (!token) { showError('Complete the verification and try again.'); return; }
     setSending(true);
 
     // ── Attempt 1: the gated Worker (normal path) ──────────────────────────
     try {
-      const res = await fetch(INTAKE_ENDPOINT, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1153,6 +1167,5 @@
   <p>For educational purposes only — not financial, legal, tax, or investment advice. © 2026 ME Shield Financial Services.</p>
 </footer>
 
-<script src="https://meshieldfinancial.com/lead-challenge.js" defer></script>
 </body>
 </html>
