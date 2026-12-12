@@ -20,7 +20,7 @@ test('stage challenge, stage script and stage submission use only exact destinat
  t.mock.method(globalThis,'fetch',async(url,init)=>{
    assert.equal(url,website+want[i]);
    const h=new Headers(init.headers);
-   assert.equal(init.redirect,'error');
+   assert.equal(init.redirect,'manual');
    assert.equal(h.get('origin'),connect);
    assert.equal(h.get('cf-access-client-id'),env.LEAD_STAGE_ACCESS_CLIENT_ID);
    assert.equal(h.get('cf-access-client-secret'),env.LEAD_STAGE_ACCESS_CLIENT_SECRET);
@@ -59,16 +59,25 @@ test('stage proxy denies other origins, paths, methods, queries, types, oversize
  ])assert.equal((await run(path,opts,cfg,host)).status,code);
  assert.equal(outbound.mock.callCount(),0);
 });
-test('proxy rejects redirects, login HTML, and fetch failures without passing upstream headers',async t=>{
- const replies=[new Response(null,{status:302,headers:{location:'https://other.example'}}), new Response('<h1>Login</h1>',{headers:{'content-type':'text/html'}}),new Error('synthetic failure')];
+test('proxy rejects redirects, login HTML, verification, edge errors and fetch failures with redacted diagnostics',async t=>{
+ const replies=[
+  new Response(null,{status:302,headers:{location:'https://other.example'}}),
+  new Response('<h1>Login</h1>',{status:403,headers:{'content-type':'text/html'}}),
+  new Response('private verification body',{status:403,headers:{'CF-Mitigated':'challenge'}}),
+  Response.json({private:'error body'},{status:500,headers:{'CF-Error-Type':'1042','CF-Error-Origin':'do not forward'}}),
+  new Error('synthetic private failure'),
+  new DOMException('synthetic private timeout','TimeoutError'),
+ ];
  t.mock.method(globalThis,'fetch',async()=>{
   const r=replies.shift();
   if(r instanceof Error)throw r;
   return r;
  });
- for(let i=0;i<3;i++){
+ for(const entry of ['upstream_redirect_302','unexpected_upstream_content_403','upstream_verification_required','cloudflare_error_1042','upstream_fetch_failed','upstream_timeout']){
   const r=await run('/api/lead-stage?challenge=1');
   assert.equal(r.status,502);assert.equal(r.headers.has('location'),false);
+  assert.equal(r.headers.has('cf-error-origin'),false);assert.equal(r.headers.has('cf-mitigated'),false);
+  assert.equal(r.headers.get('x-lead-stage-diagnostic'),entry);
   assert.deepEqual(await r.json(),{ok:false,error:'stage_intake_unavailable'});
  }
 });

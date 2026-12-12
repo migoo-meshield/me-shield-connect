@@ -15,9 +15,12 @@ export function stageConfig(request, env) {
       typeof clientId !== 'string' || !clientId || typeof clientSecret !== 'string' || !clientSecret) return null;
   return { website, connect, clientId, clientSecret };
 }
-function error(status) {
-  return Response.json({ ok: false, error: 'stage_intake_unavailable' },
-    { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+function error(status, diagnostic) {
+  const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  // Only fixed categories and numeric edge codes on the authenticated stage route.
+  // Never return upstream bodies, URLs, cookies, credentials or exception text.
+  if (diagnostic) headers['X-Lead-Stage-Diagnostic'] = diagnostic;
+  return Response.json({ ok: false, error: 'stage_intake_unavailable' }, { status, headers });
 }
 async function limitedBody(request) {
   if (Number(request.headers.get('content-length')) > MAX_REQUEST_BYTES || !request.body) return null;
@@ -64,13 +67,18 @@ export async function onRequest({ request, env }) {
       headers.set('Content-Type', 'application/json');
     }
     const upstream = await fetch(target.href, {
-      method: request.method, headers, body, redirect: 'error', signal: AbortSignal.timeout(7000),
+      method: request.method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(7000),
     });
-    if (upstream.status >= 300 && upstream.status < 400) return error(502);
+    if (upstream.status >= 300 && upstream.status < 400) return error(502, 'upstream_redirect_' + upstream.status);
+    if (upstream.headers.get('CF-Mitigated') === 'challenge') return error(502, 'upstream_verification_required');
+    const edgeError = upstream.headers.get('CF-Error-Type') || '';
+    if (/^[0-9]{3,4}$/.test(edgeError)) return error(502, 'cloudflare_error_' + edgeError);
     const contentType = upstream.headers.get('Content-Type') || '';
     const expected = script ? /^(application|text)\/javascript\b/i : /^application\/json\b/i;
-    if (!expected.test(contentType)) return error(502);
+    if (!expected.test(contentType)) return error(502, 'unexpected_upstream_content_' + upstream.status);
     return new Response(upstream.body, { status: upstream.status,
       headers: { 'Content-Type': contentType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-  } catch { return error(502); }
+  } catch (err) {
+    return error(502, err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'upstream_timeout' : 'upstream_fetch_failed');
+  }
 }
