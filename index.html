@@ -797,13 +797,15 @@
   const intakeReady = (async () => {
     const response = await fetch('/api/lead-config', { cache: 'no-store' });
     if (!response.ok) throw new Error('Lead intake unavailable');
-    const { origin } = await response.json();
-    const target = new URL(origin);
-    if (target.protocol !== 'https:' || target.origin !== origin) throw new Error('Invalid intake origin');
-    const endpoint = new URL('/api/intake', target).href;
+    const { endpoint, script: scriptPath } = await response.json();
+    if (typeof endpoint !== 'string' || typeof scriptPath !== 'string') throw new Error('Invalid intake config');
+    const production = location.hostname === 'connect.meshieldfinancial.com';
+    const expectedEndpoint = production ? 'https://meshieldfinancial.com/api/intake' : '/api/lead-stage';
+    const expectedScript = production ? 'https://meshieldfinancial.com/lead-challenge.js' : '/api/lead-stage?asset=challenge';
+    if (endpoint !== expectedEndpoint || scriptPath !== expectedScript) throw new Error('Unexpected intake config');
     document.querySelector('[data-lead-challenge]').dataset.endpoint = endpoint;
     const script = document.createElement('script');
-    script.src = new URL('/lead-challenge.js', target).href;
+    script.src = scriptPath;
     document.head.append(script);
     return endpoint;
   })().catch(() => null);
