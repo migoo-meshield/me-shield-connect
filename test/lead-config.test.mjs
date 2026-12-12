@@ -78,6 +78,6 @@ test('proxy rejects redirects, login HTML, verification, edge errors and fetch f
   assert.equal(r.status,502);assert.equal(r.headers.has('location'),false);
   assert.equal(r.headers.has('cf-error-origin'),false);assert.equal(r.headers.has('cf-mitigated'),false);
   assert.equal(r.headers.get('x-lead-stage-diagnostic'),entry);
-  assert.deepEqual(await r.json(),{ok:false,error:'stage_intake_unavailable'});
+  assert.deepEqual(await r.json(),{ok:false,error:'stage_intake_unavailable',diagnostic:entry});
  }
 });

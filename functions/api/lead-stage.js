@@ -20,7 +20,7 @@ function error(status, diagnostic) {
   // Only fixed categories and numeric edge codes on the authenticated stage route.
   // Never return upstream bodies, URLs, cookies, credentials or exception text.
   if (diagnostic) headers['X-Lead-Stage-Diagnostic'] = diagnostic;
-  return Response.json({ ok: false, error: 'stage_intake_unavailable' }, { status, headers });
+  return Response.json({ ok: false, error: 'stage_intake_unavailable', ...(diagnostic ? { diagnostic } : {}) }, { status, headers });
 }
 async function limitedBody(request) {
   if (Number(request.headers.get('content-length')) > MAX_REQUEST_BYTES || !request.body) return null;
