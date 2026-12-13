@@ -768,7 +768,8 @@
       <input type="hidden" name="locale" value="en">
       <input type="hidden" name="html_type" value="simple">
 
-      <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
+      <div data-lead-challenge="lead_connect" aria-live="polite"></div>
+          <button type="submit" class="lead-submit"><span class="lead-spinner" aria-hidden="true"></span><span class="lead-label">Send my info</span></button>
     </form>
 
     <p class="sr-only" id="leadStatus" role="status" aria-live="polite"></p>
@@ -793,7 +794,21 @@
   // The Worker's ALLOWED_ORIGINS list must include this page's origin
   // (connect.meshieldfinancial.com) or the browser will block the response
   // as a CORS violation — that change was made in intake.js alongside this.
-  const INTAKE_ENDPOINT = 'https://meshieldfinancial.com/api/intake';
+  const intakeReady = (async () => {
+    const response = await fetch('/api/lead-config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Lead intake unavailable');
+    const { endpoint, script: scriptPath } = await response.json();
+    if (typeof endpoint !== 'string' || typeof scriptPath !== 'string') throw new Error('Invalid intake config');
+    const production = location.hostname === 'connect.meshieldfinancial.com';
+    const expectedEndpoint = production ? 'https://meshieldfinancial.com/api/lead-intake' : '/api/lead-stage';
+    const expectedScript = production ? 'https://meshieldfinancial.com/lead-challenge.js' : '/api/lead-stage?asset=challenge';
+    if (endpoint !== expectedEndpoint || scriptPath !== expectedScript) throw new Error('Unexpected intake config');
+    document.querySelector('[data-lead-challenge]').dataset.endpoint = endpoint;
+    const script = document.createElement('script');
+    script.src = scriptPath;
+    document.head.append(script);
+    return endpoint;
+  })().catch(() => null);
 
 
   const form = document.getElementById('leadForm');
@@ -1032,14 +1047,19 @@
       return;
     }
 
+    const endpoint = await intakeReady;
+    if (!endpoint) { showError('Verification is unavailable. Please try again later.'); return; }
+    const token = window.leadChallenge?.response();
+    if (!token) { showError('Complete the verification and try again.'); return; }
     setSending(true);
 
     // ── Attempt 1: the gated Worker (normal path) ──────────────────────────
     try {
-      const res = await fetch(INTAKE_ENDPOINT, {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          turnstile_token: token,
           first_name: firstName,
           email: email,
           phone: phone,
@@ -1071,8 +1091,10 @@
       // Do not claim success when delivery cannot be verified. The saved
       // browser draft lets the client retry without re-entering their data.
       showError();
+    } finally {
+      window.leadChallenge?.reset();
+      setSending(false);
     }
-    setSending(false);
   }
 
   form.addEventListener('submit', handleLeadSubmit);
