@@ -10,13 +10,13 @@ const env={ LEAD_STAGE_ENABLED:'true',LEAD_STAGE_WEBSITE_ORIGIN:website,LEAD_STA
 const call=(origin, cfg=env)=>config({request:new Request(origin+'/api/lead-config'),env:cfg});
 const run=(path,opts={},cfg=env,host=connect)=>proxy({request:new Request(host+path,opts),env:cfg});
 test('Connect config keeps canonical intake, exposes only stage-local paths, and fails closed',async()=>{
- assert.deepEqual(await call(canonical).json(),{endpoint:'https://meshieldfinancial.com/api/intake',script:'https://meshieldfinancial.com/lead-challenge.js'});
+ assert.deepEqual(await call(canonical).json(),{endpoint:'https://meshieldfinancial.com/api/lead-intake',script:'https://meshieldfinancial.com/lead-challenge.js'});
  assert.deepEqual(await call(connect).json(),{endpoint:'/api/lead-stage',script:'/api/lead-stage?asset=challenge'});
  assert.equal(call('https://other.me-shield-connect.pages.dev').status,503);
  for(const cfg of [{...env,LEAD_STAGE_ENABLED:'false'},{...env,LEAD_STAGE_WEBSITE_ORIGIN:'https://meshieldfinancial.com'},{...env,LEAD_STAGE_ACCESS_CLIENT_SECRET:undefined}])assert.equal(call(connect,cfg).status,503);
 });
 test('stage challenge, stage script and stage submission use only exact destinations and trusted headers',async t=>{
- const want=['/api/intake?challenge=1','/lead-challenge.js','/api/intake'];let i=0;
+ const want=['/api/lead-intake?challenge=1','/lead-challenge.js','/api/lead-intake'];let i=0;
  t.mock.method(globalThis,'fetch',async(url,init)=>{
    assert.equal(url,website+want[i]);
    const h=new Headers(init.headers);

@@ -50,7 +50,7 @@ export async function onRequest({ request, env }) {
   const challenge = request.method === 'GET' && url.search === '?challenge=1';
   const submission = request.method === 'POST' && !url.search;
   if (!script && !challenge && !submission) return error(404);
-  const target = new URL(script ? '/lead-challenge.js' : challenge ? '/api/intake?challenge=1' : '/api/intake', route.website);
+  const target = new URL(script ? '/lead-challenge.js' : challenge ? '/api/lead-intake?challenge=1' : '/api/lead-intake', route.website);
   const headers = new Headers({
     'Accept': script ? 'application/javascript, text/javascript' : 'application/json',
     'Origin': route.connect,

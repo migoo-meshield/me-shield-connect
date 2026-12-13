@@ -800,7 +800,7 @@
     const { endpoint, script: scriptPath } = await response.json();
     if (typeof endpoint !== 'string' || typeof scriptPath !== 'string') throw new Error('Invalid intake config');
     const production = location.hostname === 'connect.meshieldfinancial.com';
-    const expectedEndpoint = production ? 'https://meshieldfinancial.com/api/intake' : '/api/lead-stage';
+    const expectedEndpoint = production ? 'https://meshieldfinancial.com/api/lead-intake' : '/api/lead-stage';
     const expectedScript = production ? 'https://meshieldfinancial.com/lead-challenge.js' : '/api/lead-stage?asset=challenge';
     if (endpoint !== expectedEndpoint || scriptPath !== expectedScript) throw new Error('Unexpected intake config');
     document.querySelector('[data-lead-challenge]').dataset.endpoint = endpoint;

@@ -5,7 +5,7 @@ export function onRequestGet({ request, env }) {
   const actual = new URL(request.url).origin;
   const headers = { 'Cache-Control': 'no-store' };
   if (actual === canonicalConnectOrigin) return Response.json({
-    endpoint: websiteOrigin + '/api/intake', script: websiteOrigin + '/lead-challenge.js',
+    endpoint: websiteOrigin + '/api/lead-intake', script: websiteOrigin + '/lead-challenge.js',
   }, { headers });
   if (stageConfig(request, env)) return Response.json({
     endpoint: stagePath, script: stagePath + '?asset=challenge',
