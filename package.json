@@ -1,0 +1,6 @@
+{
+  "name": "me-shield-connect",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}
