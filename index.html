@@ -744,6 +744,8 @@
         </select>
       </div>
 
+      <label for="lead-message">What would you like help with?</label>
+      <textarea id="lead-message" maxlength="2000" rows="3" style="width:100%"></textarea>
       <label class="lead-consent">
         <input type="checkbox" id="CONSENT" required>
         <span>I agree that ME Shield Financial Services may contact me by phone call or email about my request.</span>
@@ -1060,6 +1062,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           turnstile_token: token,
+          message: document.getElementById('lead-message').value,
           first_name: firstName,
           email: email,
           phone: phone,
